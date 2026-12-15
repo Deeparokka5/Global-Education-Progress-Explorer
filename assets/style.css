@@ -1,0 +1,684 @@
+/* =========================================
+   1. GLOBAL THEME
+   ========================================= */
+:root {
+    --ink: #172b40;
+    --muted: #475569;
+    --navy: #17365D;
+    --up: #2563a6;
+    --down: #b91c1c;
+    --line: #dce4ef;
+    --paper: #ffffff;
+    --background: #edf2f7;
+    --insight-bg: #eaf0f9;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--ink);
+    font: 14px Arial, sans-serif;
+}
+
+main {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 7px;
+}
+
+
+/* =========================================
+   2. DASHBOARD HEADER
+   ========================================= */
+
+header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    background-color: var(--navy) !important;
+    color: #ffffff;
+    border-radius: 9px;
+    padding: 10px 16px;
+    text-align: center;
+    flex-shrink: 0;
+    gap: 12px;
+}
+
+header > div:first-child {
+    grid-column: 2;
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(23px, 2vw, 30px);
+    line-height: 1.13;
+}
+
+header p {
+    margin: 4px 0 0;
+    color: #e7edf5;
+    font-size: 14px;
+}
+
+.header-actions {
+    display: flex;
+    gap: 8px;
+    justify-self: end;
+    align-items: center;
+    grid-column: 3;
+    white-space: nowrap;
+}
+
+button {
+    font: inherit;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid #cbd5e1;
+    border-radius: 5px;
+    padding: 7px 10px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e9f1fb;
+}
+
+:focus-visible {
+    outline: 3px solid #6d28d9;
+    outline-offset: 2px;
+}
+
+.period {
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    flex-shrink: 0;
+}
+
+
+/* =========================================
+   3. INTERACTIVE FILTERS
+   ========================================= */
+
+.filters,
+.kpis {
+    display: grid;
+    gap: 7px;
+    flex-shrink: 0;
+}
+
+.filters {
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 1.05fr)
+        minmax(0, 0.65fr)
+        minmax(0, 0.65fr)
+        minmax(0, 2.1fr);
+
+    position: relative;
+    z-index: 20;
+}
+
+.control {
+    background: var(--paper);
+    min-width: 0;
+    border-radius: 8px;
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+}
+
+.control label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+#countries .Select-multi-value-wrapper {
+    max-height: 40px;
+    overflow-y: auto;
+}
+
+
+/* =========================================
+   4. KPI CARDS
+   ========================================= */
+
+.kpis {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.kpi {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 4px solid #64748b;
+    border-radius: 8px;
+    padding: 6px 11px;
+    min-width: 0;
+}
+
+.kpi h2 {
+    margin: 1px 0;
+    font-size: clamp(23px, 2vw, 29px);
+    line-height: 1.15;
+}
+
+.kpi small {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+}
+
+.kpi.up {
+    border-left-color: var(--up);
+}
+
+.kpi.down {
+    border-left-color: var(--down);
+}
+
+.kpi.up h2,
+.dist-stat.up strong {
+    color: var(--up);
+}
+
+.kpi.down h2,
+.dist-stat.down strong {
+    color: var(--down);
+}
+
+
+/* =========================================
+   5. KEY FINDING
+   ========================================= */
+
+.insight {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+
+    background: var(--insight-bg);
+    color: var(--ink);
+
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--up);
+    border-radius: 7px;
+
+    padding: 8px 12px;
+    font-size: 15px;
+    line-height: 1.4;
+
+    flex-shrink: 0;
+}
+
+.insight strong {
+    color: var(--navy);
+    font-size: 16px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+#insights {
+    flex: 1;
+    min-width: 0;
+    font-size: inherit;
+    font-weight: 500;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   6. DASHBOARD CHART LAYOUT
+   ========================================= */
+
+.charts {
+    flex: 1;
+    min-height: 0;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+
+    gap: 7px;
+}
+
+.panel {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 8px 10px;
+
+    min-height: 0;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+.panel-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 7px;
+    min-height: 29px;
+
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+}
+
+.panel-heading h3 {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.18;
+    flex: 1;
+}
+
+.panel-heading > :last-child:not(h3) {
+    flex-shrink: 0;
+    font-size: 12px;
+}
+
+
+/* =========================================
+   7. CHART CONTROLS
+   ========================================= */
+
+#mode {
+    min-width: 150px;
+}
+
+#sample {
+    min-width: 185px;
+    max-width: 220px;
+}
+
+#compare {
+    max-width: 150px;
+}
+
+.plot,
+.distribution-body {
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+    width: 100%;
+}
+
+.plot .js-plotly-plot,
+.plot .plot-container {
+    min-height: 0;
+}
+
+
+/* =========================================
+   8. DONUT CHART AND SUMMARY
+   ========================================= */
+
+.distribution-body {
+    display: grid;
+    grid-template-columns:
+        minmax(0, 1.25fr)
+        minmax(0, 1fr);
+
+    align-items: stretch;
+    gap: 8px;
+}
+
+.distribution-body .plot {
+    height: 100%;
+}
+
+.distribution-summary {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+
+    gap: 12px;
+    min-width: 0;
+    padding: 3px 4px;
+}
+
+.dist-stat {
+    border-left: 4px solid #94a3b8;
+    padding: 2px 0 2px 10px;
+}
+
+.dist-stat.up {
+    border-color: var(--up);
+}
+
+.dist-stat.down {
+    border-color: var(--down);
+}
+
+.dist-stat strong {
+    display: block;
+    font-size: clamp(21px, 2.2vw, 34px);
+    line-height: 1.1;
+}
+
+.dist-stat span {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 3px;
+}
+
+
+/* =========================================
+   9. CHART SUBTITLES AND NOTES
+   ========================================= */
+
+.chart-subtitle,
+.chart-note,
+.click-detail {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.25;
+    flex-shrink: 0;
+}
+
+.chart-subtitle {
+    margin: 2px 0 3px;
+}
+
+.chart-note {
+    margin-top: 2px;
+}
+
+.chart-subtitle:empty,
+.chart-note:empty,
+.click-detail:empty {
+    display: none;
+}
+
+.click-detail {
+    color: var(--ink);
+    background: var(--background);
+    border-radius: 4px;
+    padding: 4px 6px;
+}
+
+
+/* =========================================
+   10. FOOTER AND DATA INFORMATION
+   ========================================= */
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+
+    flex-shrink: 0;
+}
+
+footer a {
+    color: #245c98;
+    text-decoration: underline;
+}
+
+details {
+    position: relative;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.method-box {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+
+    width: min(680px, 85vw);
+    max-height: 75vh;
+    overflow: auto;
+
+    background: var(--paper);
+    padding: 20px;
+    border: 1px solid #94a3b8;
+    border-radius: 8px;
+
+    box-shadow: 0 0 0 100vmax #14283f88;
+    z-index: 100;
+
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+details[open] summary {
+    position: relative;
+    z-index: 101;
+    background: var(--paper);
+    padding: 4px;
+}
+
+
+/* =========================================
+   11. COMPACT DESKTOP SCREENS
+   ========================================= */
+
+@media (min-width: 1051px) and (max-height: 850px) {
+
+    main {
+        padding: 5px;
+        gap: 4px;
+    }
+
+    header {
+        padding: 4px 8px;
+    }
+
+    h1 {
+        font-size: 23px;
+    }
+
+    header p {
+        margin: 1px 0 0;
+        font-size: 12px;
+    }
+
+    button {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+
+    .period {
+        font-size: 11px;
+    }
+
+    .filters,
+    .kpis,
+    .charts {
+        gap: 5px;
+    }
+
+    .control {
+        padding: 3px 7px;
+    }
+
+    .control label {
+        font-size: 12px;
+        margin-bottom: 2px;
+    }
+
+    #countries .Select-multi-value-wrapper {
+        max-height: 33px;
+    }
+
+    .kpi {
+        padding: 3px 8px;
+    }
+
+    .kpi h2 {
+        font-size: 22px;
+        margin: 0;
+    }
+
+    .kpi small {
+        font-size: 11px;
+    }
+
+    /* Keep Key Finding readable on smaller screens */
+
+    .insight {
+        padding: 5px 9px;
+        font-size: 14px;
+        gap: 9px;
+    }
+
+    .insight strong {
+        font-size: 15px;
+    }
+
+    .panel {
+        padding: 4px 7px;
+    }
+
+    .panel-heading {
+        min-height: 27px;
+        gap: 5px;
+    }
+
+    .panel-heading h3 {
+        font-size: 14px;
+    }
+
+    .panel-heading > :last-child:not(h3) {
+        font-size: 11px;
+    }
+
+    #sample {
+        min-width: 170px;
+        max-width: 195px;
+    }
+
+    #mode {
+        min-width: 125px;
+    }
+
+    .chart-subtitle,
+    .chart-note,
+    .click-detail {
+        font-size: 11px;
+        line-height: 1.17;
+    }
+
+    .chart-subtitle {
+        margin: 1px 0;
+    }
+
+    .distribution-summary {
+        gap: 5px;
+    }
+
+    .dist-stat strong {
+        font-size: 24px;
+    }
+
+    .dist-stat span {
+        font-size: 12px;
+        margin-top: 1px;
+    }
+
+    #ranking .ytick text {
+        font-size: 10px !important;
+    }
+
+    #ranking .xtick text {
+        font-size: 11px !important;
+    }
+
+    footer {
+        font-size: 11px;
+    }
+}
+
+
+/* =========================================
+   12. TABLETS AND SHORT SCREENS
+   ========================================= */
+
+@media (max-width: 1050px), (max-height: 650px) {
+
+    main {
+        height: auto;
+        min-height: 100dvh;
+    }
+
+    .charts {
+        grid-template-rows: repeat(2, 340px);
+    }
+
+    .filters {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    header {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+
+
+/* =========================================
+   13. MOBILE SCREENS
+   ========================================= */
+
+@media (max-width: 800px) {
+
+    header > div:first-child {
+        width: 100%;
+    }
+
+    .filters,
+    .kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .charts {
+        grid-template-columns: 1fr;
+        grid-template-rows: repeat(4, 365px);
+    }
+
+    .panel-heading {
+        flex-wrap: wrap;
+    }
+
+    .insight,
+    footer {
+        flex-wrap: wrap;
+    }
+
+    #insights {
+        flex-basis: 100%;
+    }
+}
+
+/* Visible keyboard focus for interactive controls */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+[role="combobox"]:focus-visible {
+    outline: 2px solid #17365D;
+    outline-offset: 2px;
+}

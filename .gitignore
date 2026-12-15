@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+build/
+.ipynb_checkpoints/
+.vscode/
+.env
+*.exe
+gitignore/
+browser_evidence/
