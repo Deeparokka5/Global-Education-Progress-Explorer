@@ -9,3 +9,6 @@ build/
 *.exe
 gitignore/
 browser_evidence/
+
+# Include the final dashboard executable
+!dist/Global_Education_Explorer.exe
