@@ -105,10 +105,22 @@ def ranking(rows, mode='Increasing'):
                            customdata=ranked[['Start', 'End', 'Code']].to_numpy(),
                            hovertext=ranked.Entity, hovertemplate='%{hovertext}<br>Start: %{customdata[0]:.1f}%<br>End: %{customdata[1]:.1f}%<br>Change: %{x:+.1f} pp<extra></extra>'))
     style(fig)
-    fig.update_layout(xaxis_title='Change (pp)', margin=dict(l=110,r=50,t=15,b=45),
-                      yaxis=dict(tickmode='array', tickvals=list(range(len(ranked))),
-                                 ticktext=ranked.Entity.tolist(), tickfont=dict(size=17),
-                                 range=[-.6, len(ranked)-.4], showgrid=False, zeroline=False, showline=False))
+
+    fig.update_layout(
+    xaxis_title='Change (percentage points)',
+    yaxis_title='Country',
+    margin=dict(l=110, r=50, t=15, b=45),
+    yaxis=dict(
+        tickmode='array',
+        tickvals=list(range(len(ranked))),
+        ticktext=ranked.Entity.tolist(),
+        tickfont=dict(size=17),
+        range=[-.6, len(ranked)-.4],
+        showgrid=False,
+        zeroline=False,
+        showline=False
+    )
+)
     low, high = min(0, ranked.Change.min()), max(0, ranked.Change.max())
     pad = max((high-low)*.15, .3)
     fig.update_xaxes(range=[low-pad, high+pad])
@@ -120,7 +132,7 @@ def level_progress(rows):
         return empty_chart()
     summary = rows.groupby('Level').Change.agg(['mean', 'count']).reindex(LEVELS).dropna().reset_index()
     fig = px.bar(summary, x='Level', y='mean', hover_data={'count': True, 'mean': ':+.2f'},
-                 category_orders={'Level': LEVELS}, labels={'mean': 'Average change (pp)', 'count': 'Countries', 'Level': ''},
+                 category_orders={'Level': LEVELS},labels={'mean': 'Percentage points', 'count': 'Countries', 'Level': 'Education Level'},
                  text=summary.apply(lambda r: f'{r["mean"]:+.1f}', axis=1))
     fig.update_traces(marker_color=[UP if v > 0 else DOWN if v < 0 else NEUTRAL for v in summary['mean']], textposition='outside', textfont=dict(size=17), cliponaxis=False)
     fig.update_traces(
@@ -230,10 +242,10 @@ def indicator_trend(data, countries, start, end, indicator):
     fig = trend(data, countries, start, end)
 
     axis_title = (
-        'Gross Enrollment Ratio (%)'
-        if indicator == 'Enrollment'
-        else 'Completion Rate (%)'
-    )
+    'Enrollment Rate (%)'
+    if indicator == 'Enrollment'
+    else 'Completion Rate (%)'
+)
 
     fig.update_yaxes(title_text=axis_title)
 
@@ -270,8 +282,8 @@ def analyze(level, start, end, countries, mode='Increasing', sample='common'):
 def notebook_figure(fig, title, subtitle):
     """Add panel title and subtitle to a standalone notebook figure."""
     fig = go.Figure(fig)
-    fig.update_layout(title=dict(text=f'{title}<br><sup>{subtitle}</sup>', x=.02, font=dict(size=19)),
-                      height=440, margin=dict(t=95), font=dict(size=14), legend=dict(font=dict(size=12)))
+    fig.update_layout(title=dict(text=title, x=.02, font=dict(size=19)),
+                      height=440, margin=dict(t=60), font=dict(size=14), legend=dict(font=dict(size=12)))
     fig.update_xaxes(tickfont=dict(size=12), title_font=dict(size=14))
     fig.update_yaxes(tickfont=dict(size=12), title_font=dict(size=14))
     fig.update_traces(textfont=dict(size=12), selector=dict(type='bar'))

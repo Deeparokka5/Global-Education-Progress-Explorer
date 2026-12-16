@@ -220,100 +220,53 @@ app.layout = html.Main(
                 ),
                 html.Details(
                     [
-                        html.Summary('About the data'),
-                        html.Div(
-                            [
-                                html.P(
-                                    (
-                                        'Data: two supplied cleaned CSV files, attributed'
-                                        ' to Our World in Data (Primary, secondary and '
-                                        'tertiary education enrollment and completion '
-                                        'rates). The linked chart exists; the precise '
-                                        'export version and original metadata were not '
-                                        'supplied. Only ISO alpha-3 country/territory '
-                                        'codes are included; regional aggregates are '
-                                        'excluded. Available years vary by indicator and '
-                                        'level.'
-                                    ),
-                                ),
-                                html.P(
-                                    (
-                                        'Change = end-year rate minus start-year rate, in'
-                                        ' percentage points. Only countries with '
-                                        'observations in both years are compared. Means '
-                                        'are unweighted country averages, not '
-                                        'population-weighted global rates.'
-                                    ),
-                                ),
-                                html.P(
-                                    (
-                                        'Common sample uses countries observed in both '
-                                        'years across every available education level. '
-                                        'Available countries per level uses each level’s '
-                                        'own paired sample. The country filter affects '
-                                        'only the line chart. Click an increase/decrease '
-                                        'donut segment to change the ranking, a ranking '
-                                        'bar to focus the trend, or a level bar to switch'
-                                        ' levels. The donut chart shows the share of '
-                                        'countries whose rates increased, decreased or '
-                                        'stayed unchanged between the two years. Coverage'
-                                        ' is relative to countries with any valid '
-                                        'observation for the selected indicator and '
-                                        'level, not all countries worldwide.'
-                                    ),
-                                ),
-                                html.P(
-                                    [
-                                        html.A(
-                                            (
-                                                'UNESCO Institute for Statistics — '
-                                                'indicator definitions'
-                                            ),
-                                            href='https://databrowser.uis.unesco.org/resources/glossary',
-                                            target='_blank',
-                                            rel='noopener noreferrer',
-                                        ),
-                                        (
-                                            ' (general definitions; not the original CSV '
-                                            'metadata).'
-                                        ),
-                                    ],
-                                ),
-                                html.P([
-    html.Strong('Gross Enrollment Ratio (GER): '),
-    'The total number of students enrolled at an education '
-    'level, regardless of age, divided by the official '
-    'school-age population and multiplied by 100. '
-    'Values may exceed 100% due to early enrollment, '
-    'late enrollment or grade repetition.'
-]),
+                       html.Summary('About the data'),
+html.Div(
+    [
+        html.P([
+            html.Strong('Enrollment Rate: '),
+            'Enrollment is measured using the Gross Enrollment '
+            'Ratio (GER), which includes students of all ages '
+            'relative to the official school-age population. '
+            'Values may exceed 100% due to early or late '
+            'enrollment or grade repetition.'
+        ]),
 
-html.P([
-    html.Strong('Completion Rate: '),
-    'The percentage of the relevant population that has '
-    'completed a particular education level. The exact '
-    'completion-age cohort in this dataset is unconfirmed.'
-]),
+        html.P([
+            html.Strong('Completion Rate: '),
+            'The percentage of the relevant population that '
+            'has completed an education level. The exact '
+            'completion-age cohort is unconfirmed.'
+        ]),
 
-html.P([
-    html.Strong('Percentage Points (pp): '),
-    'The difference between two percentage rates. '
-    'Changes are calculated by subtracting the starting-year '
-    'rate from the ending-year rate.'
-]),
+        html.P([
+            html.Strong('Methodology: '),
+            'Changes are calculated by subtracting the '
+            'start-year value from the end-year value, '
+            'expressed in percentage points (pp). Only countries '
+            'with data in both years are compared. '
+            'All countries are equally weighted.'
+        ]),
 
-html.P([
-    html.Strong('Data Limitations: '),
-    'Missing observations are not replaced with zeros or '
-    'estimated. Results depend on available country data. '
-    'Changes in enrollment and completion rates do not '
-    'directly measure education quality or student dropout. '
-    'Unusually high enrollment ratios should be interpreted '
-    'with caution.'
-]),
-                            ],
-                            className='method-box',
-                        ),
+        html.P([
+            html.Strong('Country Samples: '),
+            'The common sample uses the same countries across '
+            'all education levels. The available sample uses '
+            'all comparable countries at each level.'
+        ]),
+
+        html.P([
+            html.Strong('Data Coverage and Limitations: '),
+            'Missing observations and regional aggregates are '
+            'excluded. No missing values are imputed. '
+            'Coverage depends on the selected indicator, '
+            'education level and years. Original export metadata '
+            'is unconfirmed. Enrollment and completion rates '
+            'do not directly measure education quality.'
+        ]),
+    ],
+    className='method-box',
+),
                     ],
                 ),
             ],
@@ -600,9 +553,11 @@ def findings(rows, level_rows, mode, countries, indicator, level, start, end, sa
             'with no majority experiencing an increase or decrease.'
         )
 
-    if n > 0 and (n < 20 or n < eligible / 2):
-        insight += f' Limited data coverage: {n} of {eligible} countries.'
-
+    if n > 0:
+        if n < 20 or n < eligible / 2:
+            insight += f' Limited data coverage: {n} of {eligible} countries.'
+        else:
+            insight += f' Data coverage: {n} of {eligible} countries.'
     
     # Summarize the selected countries' historical trends.
     notes = []
@@ -836,19 +791,19 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
     # Apply consistent styling, then adjust the individual chart layouts.
     for fig in (trend, distribution, ranking, progress):
         fig.update_layout(
-            font=dict(size=13),
+            font=dict(size=14),
             margin=dict(l=46, r=18, t=8, b=34),
             hoverlabel=dict(font_size=13),
         )
-        fig.update_xaxes(tickfont=dict(size=12), title_font=dict(size=13))
-        fig.update_yaxes(tickfont=dict(size=12), title_font=dict(size=13))
-        fig.update_traces(textfont=dict(size=12), selector=dict(type='bar'))
+        fig.update_xaxes(tickfont=dict(size=13), title_font=dict(size=14))
+        fig.update_yaxes(tickfont=dict(size=13), title_font=dict(size=14))
+        fig.update_traces(textfont=dict(size=13), selector=dict(type='bar'))
     ranking.update_layout(
         margin=dict(l=102, r=42, t=3, b=27),
         uniformtext_minsize=9,
         uniformtext_mode='show',
     )
-    ranking.update_yaxes(tickfont=dict(size=12), automargin=True)
+    ranking.update_yaxes(tickfont=dict(size=13), automargin=True)
     
     distribution.update_layout(
         margin=dict(l=6, r=6, t=3, b=3),
@@ -870,11 +825,11 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
 
     trend.update_layout(
         margin=dict(l=46, r=12, t=26, b=34),
-        legend=dict(orientation='h', y=1.02, yanchor='bottom', x=0, font=dict(size=12)),
+        legend=dict(orientation='h', y=1.02, yanchor='bottom', x=0, font=dict(size=13)),
     )
     trend.update_xaxes(range=[start - 0.2, end + 0.2])
     progress.update_layout(uniformtext_minsize=10)
-    progress.update_xaxes(tickfont=dict(size=12))
+    progress.update_xaxes(tickfont=dict(size=13))
     
     progress.update_layout(margin=dict(l=48, r=12, t=8, b=42))
 

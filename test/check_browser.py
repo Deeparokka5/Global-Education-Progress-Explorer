@@ -120,7 +120,7 @@ def check_initial_dashboard(page):
     check_default_insight(page)
     expect(page).to_have_title("Global Education Progress Explorer")
     expect(page.locator("#distribution-title")).to_have_text(
-        "Distribution of Countries by Enrollment Rate Change"
+    "Countries by Enrollment Rate Change"
     )
     expect(page.locator("#ranking-title")).to_have_text(
         "Top 10 Countries by Enrollment Rate Increase"

@@ -1,14 +1,40 @@
+# Python virtual environments
 .venv/
 venv/
+
+# Python cache and compiled files
 __pycache__/
 *.pyc
+*.pyo
+.pytest_cache/
+
+# PyInstaller build files
 build/
+
+# Jupyter Notebook checkpoints
 .ipynb_checkpoints/
+
+# VS Code settings
 .vscode/
+
+# Environment variables
 .env
-*.exe
-gitignore/
+.env.*
+
+# Browser test evidence
 browser_evidence/
 
-# Include the final dashboard executable
-!dist/Global_Education_Explorer.exe
+# Temporary and log files
+*.tmp
+*.log
+
+# Windows and macOS system files
+Thumbs.db
+.DS_Store
+
+# Ignore executable and distribution files
+*.exe
+/dist/*
+
+# Include only the final dashboard executable
+!/dist/Global_Education_Explorer.exe

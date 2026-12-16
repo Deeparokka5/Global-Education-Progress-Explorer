@@ -117,7 +117,7 @@ def test_reference_titles_and_findings():
             ['AUT'], 'Increasing', 'common', [],
         )
         assert result[11] == f'Top 10 Countries by {indicator} Rate Increase'
-        assert result[12] == f'{indicator} Rate Trends Across Countries Over Time'
+        assert result[12] == f'{indicator} Rate Trends Over Time'
         assert indicator.lower() in result[5], f'{indicator}: incorrect finding'
         print(result[5])
 
@@ -158,8 +158,9 @@ def test_chart_labels():
             indicator, 'Primary', DEFAULT_START, DEFAULT_END,
             ['AUT'], 'Increasing', 'common', [],
         )
-        assert result[13] == f'Distribution of Countries by {indicator} Rate Change'
-        assert '2000–2020' in result[16] and '2000–2020' in result[17]
+        assert result[13] == f'Countries by {indicator} Rate Change'
+        assert result[16] == ''
+        assert result[17] == ''
         assert result[14] == f'Average {indicator} Rate Change by Education Level'
 
     print('Updated chart labels and subtitles passed')
@@ -308,20 +309,18 @@ def test_dynamic_titles():
                     if compare and level in d.LEVELS['Completion']:
                         measure = 'Enrollment and Completion'
                     expected = (
-                        f'Top 10 Countries by {indicator} Rate {direction}',
-                        f'{measure} Rate Trends Across Countries Over Time',
-                        f'Distribution of Countries by {indicator} Rate Change',
-                        f'Average {indicator} Rate Change by Education Level',
-                    )
-                    context = f'{indicator}/{level}/{mode}/compare={compare}'
+                    f'Top 10 Countries by {indicator} Rate {direction}',
+                    f'{measure} Rate Trends Over Time',
+                    f'Countries by {indicator} Rate Change',
+                    f'Average {indicator} Rate Change by Education Level',
+                )
+                    context = f'{indicator}/{level}/{mode}/{compare}'
                     assert result[11:15] == expected, (
                         f'{context}: expected {expected}, got {result[11:15]}'
                     )
-                    assert all(f'{start}–{end}' in sub for sub in result[15:19]), (
-                        f'{context}: incorrect date subtitles'
-                    )
+                    assert result[15] == '', f'{context}: unexpected trend subtitle'
+                    assert result[16] == '', f'{context}: unexpected distribution subtitle'
                     label_cases += 1
-
     assert d.app.title == 'Global Education Progress Explorer'
     print(f'{label_cases} dynamic title cases passed')
 
