@@ -804,6 +804,28 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
         uniformtext_mode='show',
     )
     ranking.update_yaxes(tickfont=dict(size=13), automargin=True)
+
+    # Ranking chart tooltips
+    country_data = rows.set_index('Code')
+
+    for trace in ranking.data:
+        if trace.type != 'bar':
+            continue
+
+        hover_text = []
+
+        for custom in trace.customdata:
+            row = country_data.loc[custom[2]]
+
+            hover_text.append(
+                f'<b>{row.Entity}</b><br>'
+                f'{start}: {row.Start:.1f}%<br>'
+                f'{end}: {row.End:.1f}%<br>'
+                f'Change: {row.Change:+.1f} percentage points'
+            )
+
+        trace.hovertext = hover_text
+        trace.hovertemplate = '%{hovertext}<extra></extra>'
     
     distribution.update_layout(
         margin=dict(l=6, r=6, t=3, b=3),
@@ -910,15 +932,20 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
         )
 
     # Education-level chart tooltips
-    progress.update_traces(
-        hovertemplate=(
-            '<b>%{x}</b><br>'
-            'Average change: %{y:+.1f} percentage points<br>'
-            'Countries compared: %{customdata[1]}'
-            '<extra></extra>'
-        ),
-        selector=dict(type='bar')
-    )
+    level_counts = level_rows.groupby('Level').Code.nunique()
+
+    for trace in progress.data:
+        if trace.type != 'bar':
+            continue
+
+        trace.hovertext = [
+            f'<b>{education_level}</b><br>'
+            f'Average change: {value:+.1f} percentage points<br>'
+            f'Countries compared: {level_counts.get(education_level, 0)}'
+            for education_level, value in zip(trace.x, trace.y)
+        ]
+
+        trace.hovertemplate = '%{hovertext}<extra></extra>'
     
     cards, insight, trend_note, rank_note, progress_note = findings(
         rows,
