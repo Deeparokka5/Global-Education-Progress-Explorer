@@ -201,12 +201,12 @@ def check_filters(page):
     """Test the start year, indicator, ranking direction and final reset."""
     select_dropdown(page, "#start", "1970", search=True)
     wait_for_text(page, "#period", "1970 to")
-    wait_for_text(page, "#trend-subtitle", "1970")
+    expect(page.locator("#trend-subtitle")).to_be_empty()
 
     select_dropdown(page, "#indicator", "Completion")
     wait_for_text(page, "#period", "completion")
     expect(page.locator("#distribution-title")).to_have_text(
-        "Distribution of Countries by Completion Rate Change",
+        "Countries by Completion Rate Change",
         timeout=30000,
     )
     expect(page.locator("#progress-title")).to_have_text(
