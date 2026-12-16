@@ -117,20 +117,27 @@ button:hover {
     grid-template-columns:
         minmax(0, 1fr)
         minmax(0, 1.05fr)
-        minmax(0, 0.65fr)
-        minmax(0, 0.65fr)
+        minmax(0, 1.3fr)
         minmax(0, 2.1fr);
+
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 6px 10px;
+    gap: 12px;
 
     position: relative;
     z-index: 20;
 }
 
 .control {
-    background: var(--paper);
     min-width: 0;
-    border-radius: 8px;
-    padding: 6px 9px;
-    border: 1px solid var(--line);
+    padding: 2px 4px;
+}
+
+.filters > .control:last-child {
+    border-left: 1px solid var(--line);
+    padding-left: 14px;
 }
 
 .control label {
@@ -140,59 +147,92 @@ button:hover {
     margin-bottom: 4px;
 }
 
+.year-range {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+}
+
+.year-range > span {
+    font-size: 13px;
+    color: var(--muted);
+}
+
 #countries .Select-multi-value-wrapper {
     max-height: 40px;
     overflow-y: auto;
+    scrollbar-width: none;
 }
 
+#countries .Select-multi-value-wrapper::-webkit-scrollbar {
+    display: none;
+}
+
+/* Selected country tags */
+#countries .Select--multi .Select-value {
+    background-color: #edf2f7;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    color: var(--navy);
+}
+
+#countries .Select-value-label {
+    color: var(--navy);
+}
+
+#countries .Select-value-icon {
+    color: var(--muted);
+    border-right: 1px solid #cbd5e1;
+}
+
+#countries .Select-value-icon:hover {
+    background-color: #dce4ef;
+    color: var(--navy);
+}
 
 /* =========================================
    4. KPI CARDS
    ========================================= */
 
 .kpis {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 .kpi {
     background: var(--paper);
     border: 1px solid var(--line);
-    border-left: 4px solid #64748b;
     border-radius: 8px;
-    padding: 6px 11px;
+    padding: 6px 12px;
     min-width: 0;
 }
 
 .kpi h2 {
-    margin: 1px 0;
-    font-size: clamp(23px, 2vw, 29px);
-    line-height: 1.15;
+    margin: 3px 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--navy);
 }
 
 .kpi small {
     display: block;
-    font-size: 12px;
+    font-size: 13px;
     color: var(--muted);
 }
 
-.kpi.up {
-    border-left-color: var(--up);
+.kpi small:first-child {
+    font-weight: 600;
+    color: var(--ink);
 }
 
-.kpi.down {
-    border-left-color: var(--down);
-}
-
-.kpi.up h2,
 .dist-stat.up strong {
     color: var(--up);
 }
 
-.kpi.down h2,
 .dist-stat.down strong {
     color: var(--down);
 }
-
 
 /* =========================================
    5. KEY FINDING
@@ -203,22 +243,19 @@ button:hover {
     align-items: baseline;
     gap: 12px;
 
-    background: var(--insight-bg);
-    color: var(--ink);
+    background: var(--navy);
+    color: #ffffff;
 
-    border: 1px solid var(--line);
-    border-left: 5px solid var(--up);
     border-radius: 7px;
+    padding: 9px 12px;
 
-    padding: 8px 12px;
     font-size: 15px;
     line-height: 1.4;
-
     flex-shrink: 0;
 }
 
 .insight strong {
-    color: var(--navy);
+    color: #ffffff;
     font-size: 16px;
     font-weight: 700;
     white-space: nowrap;
@@ -528,14 +565,13 @@ details[open] summary {
     }
 
     .kpi h2 {
-        font-size: 22px;
-        margin: 0;
+    font-size: 19px;
+    margin: 2px 0;
     }
 
     .kpi small {
-        font-size: 11px;
+        font-size: 13px;
     }
-
     /* Keep Key Finding readable on smaller screens */
 
     .insight {

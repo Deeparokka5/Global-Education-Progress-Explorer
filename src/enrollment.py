@@ -214,14 +214,16 @@ def change_distribution(rows):
     return fig
 
 
+
 def chart_titles(indicator, mode='Increasing', compare=False):
     """Shared approved chart titles for dashboard and notebooks."""
     measure = 'Enrollment and Completion' if compare else indicator
     direction = 'Increase' if mode == 'Increasing' else 'Decline'
-    return (f'{measure} Rate Trends Across Countries Over Time',
-            f'Distribution of Countries by {indicator} Rate Change',
+    return (f'{measure} Rate Trends Over Time',
+            f'Countries by {indicator} Rate Change',
             f'Top 10 Countries by {indicator} Rate {direction}',
             f'Average {indicator} Rate Change by Education Level')
+
 
 
 def indicator_trend(data, countries, start, end, indicator):

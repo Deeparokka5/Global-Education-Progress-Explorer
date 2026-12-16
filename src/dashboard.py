@@ -131,12 +131,26 @@ app.layout = html.Main(
         html.Div(id='period', style={'display': 'none'}),
         html.Div(
             [
-                control('Education indicator', dropdown('indicator', list(DATA), 'Enrollment')),
-                control('Education level', dropdown('level', LEVELS['Enrollment'], 'Primary')),
-                control('Start year', dropdown('start', start_years, initial_start)),
-                control('End year', dropdown('end', end_years, initial_end)),
+                control('Education Measure', dropdown('indicator', list(DATA), 'Enrollment')),
+                control('Education Level', dropdown('level', LEVELS['Enrollment'], 'Primary')),
+                     
+        html.Div(
+            [
+                html.Label('Time Period', htmlFor='start'),
+                html.Div(
+                    [
+                        dropdown('start', start_years, initial_start),
+                        html.Span('to'),
+                        dropdown('end', end_years, initial_end),
+                    ],
+                    className='year-range',
+                ),
+            ],
+            className='control',
+        ),
+
                 control(
-                    'Select Countries to Compare',
+                    'Countries in Trend Chart',
                     dropdown('countries', initial_countries, initial_selection, multi=True),
                 ),
             ],
@@ -524,38 +538,25 @@ def findings(rows, level_rows, mode, countries, indicator, level, start, end, sa
             (both.Change_completion > 0)
         ).sum())
 
-    # KPI cards must be outside the if condition
+    
+    # Main KPI cards
     cards = [
         kpi(
-            'Total Countries Compared',
+            'Comparable Countries',
             str(len(rows)),
-            f'{level} {indicator.lower()} data in both years'
+            'Data available in both selected years'
         ),
+    
         kpi(
             f'Average {indicator} Rate Change',
-            f'{mean:+.2f} pp' if len(rows) else 'N/A',
-            f'{start}–{end} · Equal country weights',
+            f'{mean:+.1f} percentage points' if len(rows) else 'N/A',
+            'Each country weighted equally',
             mean
         ),
-        kpi(
-            f'Countries with {indicator} Increases at All Levels',
-            str(all_levels_up) if all_levels_total else 'N/A',
-            f'{all_levels_up} of {all_levels_total} comparable countries'
-            if all_levels_total else 'Insufficient comparable data',
-            1 if all_levels_up else 0
-        ),
-        kpi(
-            'Countries with Increases in Both Indicators',
-            str(both_up) if both_total else 'N/A',
-            f'{level}: {both_up} of {both_total} comparable countries'
-            if both_total else 'No comparable data for both indicators',
-            1 if both_up else 0
-        )
     ]
-    
-    # Generate a dynamic finding from comparable countries
+
+    # Generate a concise dynamic finding
     measure = f'{level.lower()} {indicator.lower()}'
-    period = f'{start}–{end}'
     n = len(rows)
 
     if n == 0:
@@ -563,41 +564,46 @@ def findings(rows, level_rows, mode, countries, indicator, level, start, end, sa
             'Insufficient comparable data for the selected period.'
         )
 
+    elif mean > 0 and len(falls) > n / 2:
+        insight = (
+            f'Although average {measure} rates increased, '
+            'most comparable countries experienced a decline.'
+        )
+
+    elif mean < 0 and len(rises) > n / 2:
+        insight = (
+            f'Although average {measure} rates declined, '
+            'most comparable countries experienced an increase.'
+        )
+
+    elif len(rises) == 0 and len(falls) == 0:
+        insight = (
+            f'{measure.capitalize()} rates remained unchanged '
+            'across all comparable countries.'
+        )
+
+    elif len(rises) > n / 2:
+        insight = (
+            f'{measure.capitalize()} rates increased '
+            'across the majority of comparable countries.'
+        )
+
+    elif len(falls) > n / 2:
+        insight = (
+            f'{measure.capitalize()} rates declined '
+            'across the majority of comparable countries.'
+        )
+
     else:
-        increased_pct = len(rises) / n * 100
-        decreased_pct = len(falls) / n * 100
+        insight = (
+            f'Changes in {measure} rates varied across countries, '
+            'with no majority experiencing an increase or decrease.'
+        )
 
-        if mean > 0 and decreased_pct > 50:
-            insight = (
-                f'Despite an average increase of {mean:.2f} pp '
-                f'in {measure}, most comparable countries '
-                f'experienced a decline ({decreased_pct:.1f}%).'
-            )
+    if n > 0 and (n < 20 or n < eligible / 2):
+        insight += f' Limited data coverage: {n} of {eligible} countries.'
 
-        elif mean < 0 and increased_pct > 50:
-            insight = (
-                f'Despite an average decline of {abs(mean):.2f} pp '
-                f'in {measure}, most comparable countries '
-                f'experienced an increase ({increased_pct:.1f}%).'
-            )
-
-        elif len(rises) == 0 and len(falls) == 0:
-            insight = (
-                f'{measure.capitalize()} remained unchanged '
-                f'across all {n} comparable countries.'
-            )
-
-        else:
-            insight = (
-                f'{measure.capitalize()} changed by '
-                f'{mean:+.2f} pp on average. '
-                f'{increased_pct:.1f}% of countries increased '
-                f'and {decreased_pct:.1f}% decreased.'
-            )
-
-        if n < 20 or n < eligible / 2:
-            insight += f' Limited coverage: {n} of {eligible} countries.'
-
+    
     # Summarize the selected countries' historical trends.
     notes = []
     data = selected_data(indicator, level)
@@ -759,11 +765,12 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
         mode,
         both,
     )
-    period_label = f'{level} · {start}–{end}'
-    trend_subtitle = f'{period_label} · Selected countries · Rates (%)'
-    distribution_subtitle = f'{period_label} · Countries with data in both years'
-    ranking_subtitle = f'{period_label} · Change (pp)'
-    progress_subtitle = f'{start}–{end} · Average change (pp)'
+
+    trend_subtitle = ''
+    distribution_subtitle = ''
+    ranking_subtitle = ''
+    progress_subtitle = ''
+
     if start is None or end is None or end <= start or level not in LEVELS[indicator]:
         return (
             *[enrollment.empty_chart('Select a valid period') for _ in range(4)],
@@ -793,18 +800,25 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
         sample,
         start=start,
     )
+
     eligible_count = int(
-        (rows.Change > 0).sum() if mode == 'Increasing' else (rows.Change < 0).sum(),
+        (rows.Change > 0).sum()
+        if mode == 'Increasing'
+        else (rows.Change < 0).sum()
     )
-    ranking_subtitle += f' · {min(10, eligible_count)} of {eligible_count} countries'
+
+    if 0 < eligible_count < 10:
+        ranking_subtitle = f'{eligible_count} countries available'
+
     if not level_rows.empty and sample == 'common':
-        progress_subtitle += (
-            f' · Same {level_rows.Code.nunique()} '
-            'countries across all levels'
+        progress_subtitle = (
+            f'Same {level_rows.Code.nunique()} countries across all levels'
         )
 
     elif sample == 'all':
-        progress_subtitle += ' · Country samples vary by level'
+        progress_subtitle = (
+            'Country samples vary by level; compare with caution.'
+        )
 
         
     # Build figures using the shared analysis functions.
@@ -835,7 +849,25 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
         uniformtext_mode='show',
     )
     ranking.update_yaxes(tickfont=dict(size=12), automargin=True)
-    distribution.update_layout(margin=dict(l=6, r=6, t=3, b=3), showlegend=False)
+    
+    distribution.update_layout(
+        margin=dict(l=6, r=6, t=3, b=3),
+        showlegend=False
+    )
+
+    distribution.update_traces(
+        textinfo='none',
+        texttemplate=None,
+        textposition='none',
+        hovertemplate=(
+            f'<b>{level} {indicator.lower()}</b><br>'
+            '%{label}: %{value} countries (%{percent:.1%})'
+            '<extra></extra>'
+        ),
+        selector=dict(type='pie')
+    )
+    
+
     trend.update_layout(
         margin=dict(l=46, r=12, t=26, b=34),
         legend=dict(orientation='h', y=1.02, yanchor='bottom', x=0, font=dict(size=12)),
@@ -843,7 +875,43 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
     trend.update_xaxes(range=[start - 0.2, end + 0.2])
     progress.update_layout(uniformtext_minsize=10)
     progress.update_xaxes(tickfont=dict(size=12))
+    
     progress.update_layout(margin=dict(l=48, r=12, t=8, b=42))
+
+    # Clear and descriptive axis labels
+    trend.update_xaxes(
+        title_text='Year',
+        automargin=True
+    )
+
+    trend.update_yaxes(
+        title_text=(
+            'Enrollment and Completion Rates (%)'
+            if both else f'{indicator} Rate (%)'
+        ),
+        automargin=True
+    )
+
+    ranking.update_xaxes(
+        title_text='Change (percentage points)',
+        automargin=True
+    )
+
+    ranking.update_yaxes(
+        title_text='Country',
+        automargin=True
+    )
+
+    progress.update_xaxes(
+        title_text='Education Level',
+        automargin=True
+    )
+
+    progress.update_yaxes(
+    title_text='Percentage points',
+    automargin=True
+    )
+
     if progress.data:
         progress.update_traces(
             marker_line_color=[
@@ -853,7 +921,50 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
             marker_line_width=[2 if value == level else 0 for value in progress.data[0].x],
             selector=dict(type='bar'),
         )
+    
     trend.update_layout(hovermode='closest')
+
+    # Trend chart tooltips
+    for trace in trend.data:
+        if trace.type != 'scatter':
+            continue
+
+        observations = [
+            (year, rate)
+            for year, rate in zip(trace.x, trace.y)
+            if rate is not None and rate == rate
+        ]
+
+        change_text = ''
+
+        if len(observations) >= 2:
+            first_year, first_rate = observations[0]
+            last_year, last_rate = observations[-1]
+
+            change_text = (
+                f'<br>Change ({first_year}–{last_year}): '
+                f'{last_rate - first_rate:+.1f} percentage points'
+            )
+
+        trace.hovertemplate = (
+            '<b>%{fullData.name}</b><br>'
+            'Year: %{x}<br>'
+            'Rate: %{y:.1f}%'
+            + change_text +
+            '<extra></extra>'
+        )
+
+    # Education-level chart tooltips
+    progress.update_traces(
+        hovertemplate=(
+            '<b>%{x}</b><br>'
+            'Average change: %{y:+.1f} percentage points<br>'
+            'Countries compared: %{customdata[1]}'
+            '<extra></extra>'
+        ),
+        selector=dict(type='bar')
+    )
+    
     cards, insight, trend_note, rank_note, progress_note = findings(
         rows,
         level_rows,
@@ -866,6 +977,22 @@ def update_dashboard(indicator, level, start, end, countries, mode, sample, comp
         sample,
         compare,
     )
+
+    # Keep only essential chart notes.
+    trend_note = ''
+
+    if indicator == 'Enrollment' or both:
+        trend_note = 'Gross enrollment ratios may exceed 100%.'
+
+    if both:
+        trend_note += ' Only years with both indicators are plotted.'
+
+    if eligible_count > 0:
+        rank_note = ''
+
+    if not level_rows.empty:
+        progress_note = ''
+
     return (
         trend,
         distribution,
